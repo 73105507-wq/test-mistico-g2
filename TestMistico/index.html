@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupo 2 - Test Místico</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- OPTIMIZACIÓN Y PALETA DE COLORES TIPO CONSTELACIÓN --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #2A2B42; /* Azul muy oscuro para el espacio */
+            color: #E0E0E6; /* Blanco suave para el texto */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow: hidden; 
+        }
+
+        /* FONDO DE ESTRELLAS CON CSS (Ligero) */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-repeat: repeat;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: moveStars 200s linear infinite;
+        }
+        body::before { /* Estrellas pequeñas y densas */
+            background-image: radial-gradient(#E0E0E6 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        body::after { /* Estrellas medianas y menos densas */
+            background-image: radial-gradient(#C0C0D0 1.5px, transparent 1.5px);
+            background-size: 100px 100px;
+            animation-duration: 300s;
+        }
+        @keyframes moveStars {
+            from { background-position: 0 0; }
+            to { background-position: 10000px 10000px; }
+        }
+        .container-wrapper { /* Gradiente suave de nebulosa */
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(62, 60, 98, 0.3) 0%, transparent 40%),
+                        radial-gradient(circle at 20% 70%, rgba(62, 60, 98, 0.3) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        /* Contenedor Principal */
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background-color: rgba(46, 43, 70, 0.9); /* Azul oscuro suave */
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(138, 184, 204, 0.3); /* Borde sutil */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+            position: relative;
+            max-height: 95vh;
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+        .container::-webkit-scrollbar { width: 8px; }
+        .container::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 4px; }
+        .container::-webkit-scrollbar-thumb { background-color: #8AB8CC; border-radius: 4px; } /* Turquesa suave */
+
+        /* Títulos */
+        h1, h2, h3 { text-align: center; font-weight: 600; margin-bottom: 20px;}
+        h1 { 
+            color: #FFD9A6; /* Dorado pálido */
+            font-size: 2.8em; 
+            text-shadow: 0 0 10px rgba(255, 217, 166, 0.6); 
+        }
+        h2 { 
+            color: #BDE0E3; /* Turquesa muy suave */
+            border-bottom: 2px solid #8AB8CC;
+            padding-bottom: 8px; 
+            font-size: 1.8em;
+            margin-top: 30px;
+        }
+        h3 { color: #FFD9A6; font-size: 1.5em; margin-top: 25px;}
+
+        /* Inputs */
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 1.1em; color: #C0C0D0; }
+        .input-group input, .input-group select {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(138, 184, 204, 0.4);
+            background-color: rgba(62, 60, 98, 0.7);
+            color: #E0E0E6; font-size: 1em; box-sizing: border-box; transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            border-color: #FFD9A6; box-shadow: 0 0 8px rgba(255, 217, 166, 0.5); outline: none;
+        }
+        .date-inputs { display: flex; gap: 10px; }
+        
+        /* Preguntas y Opciones */
+        .pregunta {
+            margin-bottom: 25px; background-color: rgba(62, 60, 98, 0.5); padding: 18px;
+            border-radius: 12px; border-left: 4px solid #BDE0E3; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        .pregunta p { font-size: 1.15em; font-weight: 500; margin-bottom: 15px; color: #FFD9A6; }
+        .pregunta label {
+            display: flex; align-items: center; margin: 10px 0; padding: 12px;
+            background: rgba(138, 184, 204, 0.1); border-radius: 8px; cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.2s; border: 1px solid transparent;
+            color: #E0E0E6;
+        }
+        .pregunta label:hover { 
+            background: rgba(138, 184, 204, 0.2); border-color: #BDE0E3; transform: translateY(-2px); 
+        }
+        .pregunta .option-image {
+            width: 35px; height: 35px; border-radius: 5px; background-color: #8AB8CC; 
+            color: #2A2B42; display: flex; justify-content: center; align-items: center;
+            font-size: 1.3em; margin-right: 15px; flex-shrink: 0;
+        }
+        .pregunta input[type="radio"] { margin-right: 10px; transform: scale(1.1); accent-color: #FFD9A6; }
+
+        /* Botones */
+        button {
+            width: 100%; padding: 16px; font-size: 1.3em; font-weight: bold;
+            color: #2A2B42; background: linear-gradient(135deg, #FFECB3, #FFD9A6);
+            border: none; border-radius: 10px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 25px;
+        }
+        button:hover { 
+            transform: translateY(-4px); box-shadow: 0 8px 25px rgba(255, 217, 166, 0.6);
+        }
+
+        /* Decoración flotante */
+        .star, .zodiac-symbol {
+            position: fixed; color: #FFD9A6; text-shadow: 0 0 5px rgba(255, 217, 166, 0.5), 0 0 10px rgba(255, 217, 166, 0.3);
+            opacity: 0.7; pointer-events: none; animation: twinkle 4s infinite alternate, float 15s infinite ease-in-out;
+            z-index: 5; font-size: 1.5em;
+        }
+        .zodiac-symbol {
+            color: #8AB8CC; text-shadow: 0 0 5px rgba(138, 184, 204, 0.5), 0 0 10px rgba(138, 184, 204, 0.3);
+            font-size: 2em;
+        }
+        @keyframes twinkle { from { opacity: 0.4; } to { opacity: 0.8; } }
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); } 25% { transform: translate(-10px, 20px) scale(1.05); }
+            50% { transform: translate(10px, -10px) scale(0.95); } 75% { transform: translate(-5px, 15px) scale(1.02); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        /* Resultados */
+        #resultado-container {
+            font-family: 'Playfair Display', serif; font-size: 1.1em; line-height: 1.8; text-align: justify;
+            padding: 30px; background-color: rgba(62, 60, 98, 0.8); border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5); color: #E0E0E6;
+        }
+        #resultado-container ul { list-style: none; padding-left: 0; margin-top: 15px; }
+        #resultado-container ul li { margin-bottom: 10px; padding-left: 25px; position: relative; }
+        #resultado-container ul li::before {
+            content: '✧'; color: #BDE0E3; position: absolute; left: 0; top: 0; font-size: 1.2em; line-height: 1.8;
+        }
+        .consejo-final {
+            font-style: italic; font-size: 1.2em; color: #FFD9A6; text-align: center;
+            background: rgba(138, 184, 204, 0.15); padding: 25px; border-radius: 12px; margin-top: 40px;
+            border: 1px dashed #FFD9A6; box-shadow: 0 0 15px rgba(255, 217, 166, 0.3);
+        }
+        .required-error {
+            color: #FF6B6B; text-align: center; margin-top: 15px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="music-container" style="position:fixed; top:-9999px; left:-9999px; width:1px; height:1px; overflow:hidden;">
+        <audio id="audio-player" loop autoplay preload="auto">
+            <source src="musica-mistica.mp3" type="audio/mp3">
+            Tu navegador no soporta el elemento de audio.
+        </audio>
+    </div>
+
+    <div class="container-wrapper"></div>
+
+    <span class="star" style="top: 5%; left: 10%; animation-delay: 0s;">★</span>
+    <span class="zodiac-symbol" style="top: 15%; left: 5%; animation-delay: 1s;">♒</span>
+    <span class="star" style="top: 8%; right: 12%; animation-delay: 0.5s;">★</span>
+    <span class="zodiac-symbol" style="top: 20%; right: 8%; animation-delay: 1.5s;">♎</span>
+    <span class="star" style="bottom: 10%; left: 8%; animation-delay: 2s;">★</span>
+    <span class="zodiac-symbol" style="bottom: 5%; left: 15%; animation-delay: 2.5s;">♏</span>
+    <span class="star" style="bottom: 15%; right: 10%; animation-delay: 3s;">★</span>
+    <span class="zodiac-symbol" style="bottom: 12%; right: 5%; animation-delay: 3.5s;">♓</span>
+    <span class="star" style="top: 40%; left: 3%; animation-delay: 4s;">★</span>
+    <span class="zodiac-symbol" style="top: 60%; right: 3%; animation-delay: 4.5s;">♐</span>
+    <span class="star" style="top: 25%; right: 20%; animation-delay: 5s;">★</span>
+    <span class="zodiac-symbol" style="bottom: 30%; left: 30%; animation-delay: 0.2s;">♈</span>
+    <span class="star" style="top: 50%; left: 20%; animation-delay: 1.2s;">★</span>
+    <span class="zodiac-symbol" style="bottom: 40%; right: 25%; animation-delay: 2.2s;">♉</span>
+    <span class="star" style="top: 70%; right: 15%; animation-delay: 3.2s;">★</span>
+    <span class="zodiac-symbol" style="top: 30%; left: 40%; animation-delay: 4.2s;">♊</span>
+    <span class="star" style="top: 10%; left: 30%; animation-delay: 0.3s;">★</span>
+    <span class="zodiac-symbol" style="bottom: 20%; right: 40%; animation-delay: 1.8s;">♋</span>
+    <span class="star" style="top: 80%; left: 50%; animation-delay: 2.8s;">★</span>
+    <span class="zodiac-symbol" style="top: 55%; left: 80%; animation-delay: 4.8s;">♌</span>
+
+    <div class="container">
+
+        <div id="inicio-container">
+            <h1>🔮 GRUPO 2 🔮<br>Análisis Místico</h1>
+            
+            <div style="text-align: center; margin-bottom: 25px;">
+                <button id="btn-audio" style="width: auto; padding: 10px 20px; font-size: 1.1em;">
+                    🔊 Activar Música Mística
+                </button>
+            </div>
+            
+            <div class="input-group">
+                <label for="nombre">👤 Nombre Completo:</label>
+                <input type="text" id="nombre" placeholder="Tu nombre..." maxlength="100" required>
+            </div>
+
+            <label>⭐ Fecha de Nacimiento:</label>
+            <div class="date-inputs">
+                <div class="input-group" style="width: 33%;">
+                    <label for="dia">Día</label>
+                    <input type="number" id="dia" placeholder="Día" min="1" max="31" required>
+                </div>
+                <div class="input-group" style="width: 33%;">
+                    <label for="mes">Mes</label>
+                    <input type="number" id="mes" placeholder="Mes" min="1" max="12" required>
+                </div>
+                <div class="input-group" style="width: 33%;">
+                    <label for="anio">Año</label>
+                    <input type="number" id="anio" placeholder="Ej: 1995" min="1900" max="2025" required>
+                </div>
+            </div>
+            
+            <button id="btn-iniciar">Comenzar Test 🗝️</button>
+            <p id="error-inicio" class="required-error"></p>
+        </div>
+
+        <div id="test-container" style="display: none;">
+            <h2>🗝️ Test de Personalidad 🗝️</h2>
+            
+            <div class="pregunta">
+                <p>1. ¿Cómo prefieres pasar tu tiempo libre?</p>
+                <label><input type="radio" name="p1" value="A"> <div class="option-image">👥</div> En un evento social animado</label>
+                <label><input type="radio" name="p1" value="B"> <div class="option-image">🧘</div> Leyendo o meditando en silencio</label>
+                <label><input type="radio" name="p1" value="C"> <div class="option-image">💼</div> Trabajando en un proyecto apasionante</label>
+                <label><input type="radio" name="p1" value="D"> <div class="option-image">🌍</div> Explorando un lugar nuevo por tu cuenta</label>
+                <label><input type="radio" name="p1" value="E"> <div class="option-image">🎉</div> Organizando una reunión para otros</label>
+                <label><input type="radio" name="p1" value="F"> <div class="option-image">🎨</div> Profundizando en un hobby solitario</label>
+            </div>
+            
+            <div class="pregunta">
+                <p>2. Al tomar decisiones importantes, ¿qué es más importante?</p>
+                <label><input type="radio" name="p2" value="A"> <div class="option-image">📊</div> Los hechos concretos y la evidencia</label>
+                <label><input type="radio" name="p2" value="B"> <div class="option-image">❤️</div> El impacto emocional en las personas</label>
+                <label><input type="radio" name="p2" value="C"> <div class="option-image">⚖️</div> La estructura de la norma establecida</label>
+                <label><input type="radio" name="p2" value="D"> <div class="option-image">💫</div> Lo que mi instinto me dice, sin importar los datos</label>
+                <label><input type="radio" name="p2" value="E"> <div class="option-image">💰</div> Un análisis objetivo de costos y beneficios</label>
+                <label><input type="radio" name="p2" value="F"> <div class="option-image">🤝</div> Mantener la armonía del grupo</label>
+            </div>
+            
+            <div class="pregunta">
+                <p>3. ¿Cómo organizas tus tareas?</p>
+                <label><input type="radio" name="p3" value="A"> <div class="option-image">🗓️</div> Planeo todo con anticipación y sigo el plan</label>
+                <label><input type="radio" name="p3" value="B"> <div class="option-image">🌊</div> Prefiero ser flexible y adaptarme a lo que surja</label>
+                <label><input type="radio" name="p3" value="C"> <div class="option-image">✅</div> Uso listas de verificación y agendas detalladas</label>
+                <label><input type="radio" name="p3" value="D"> <div class="option-image">💡</div> Empiezo y veo cómo evoluciona, sin mucha estructura</label>
+                <label><input type="radio" name="p3" value="E"> <div class="option-image">⏱️</div> La planificación es mi herramienta principal</label>
+                <label><input type="radio" name="p3" value="F"> <div class="option-image">🤸</div> Me siento mejor improvisando en el momento</label>
+            </div>
+            
+            <div class="pregunta">
+                <p>4. En trabajos en equipo, ¿cuál es tu rol?</p>
+                <label><input type="radio" name="p4" value="A"> <div class="option-image">👑</div> Líder que organiza y toma decisiones</label>
+                <label><input type="radio" name="p4" value="B"> <div class="option-image">🛡️</div> Colaborador que apoya y ejecuta las ideas</label>
+                <label><input type="radio" name="p4" value="C"> <div class="option-image">🚀</div> El que toma la iniciativa de comenzar la tarea</label>
+                <label><input type="radio" name="p4" value="D"> <div class="option-image">🕊️</div> El mediador que asegura que todos estén bien</label>
+                <label><input type="radio" name="p4" value="E"> <div class="option-image">🎯</div> El que asigna roles y mantiene el orden</label>
+                <label><input type="radio" name="p4" value="F"> <div class="option-image">🧠</div> El experto técnico que proporciona la información</label>
+            </div>
+            
+            <div class="pregunta">
+                <p>5. ¿Qué tipo de actividades prefieres?</p>
+                <label><input type="radio" name="p5" value="A"> <div class="option-image">🔧</div> Prácticas, manuales y concretas</label>
+                <label><input type="radio" name="p5" value="B"> <div class="option-image">✨</div> Creativas, abstractas e imaginativas</label> 
+                <label><input type="radio" name="p5" value="C"> <div class="option-image">🧩</div> De resolver problemas con soluciones probadas</label>
+                <label><input type="radio" name="p5" value="D"> <div class="option-image">🦄</div> De generar nuevas ideas sin un fin específico</label>
+                <label><input type="radio" name="p5" value="E"> <div class="option-image">🏗️</div> Aquellas que producen un resultado tangible y útil</label>
+                <label><input type="radio" name="p5" value="F"> <div class="option-image">🎼</div> El arte, la escritura o la música</label>
+            </div>
+            
+            <button id="btn-finalizar">Revelar mi Destino ✨</button>
+            <p id="error-test" class="required-error"></p>
+        </div>
+
+        <div id="resultado-container" style="display: none;">
+        </div>
+
+    </div>
+
+    <script>
+        const ANIO_ACTUAL = 2025;
+        const VOLUMEN_DESEADO = 0.6; // 60% de volumen
+        
+        // Elementos del DOM
+        const inicioContainer = document.getElementById('inicio-container');
+        const testContainer = document.getElementById('test-container');
+        const resultadoContainer = document.getElementById('resultado-container');
+        const audioPlayer = document.getElementById('audio-player'); 
+        const btnAudio = document.getElementById('btn-audio'); 
+        
+        const btnIniciar = document.getElementById('btn-iniciar');
+        const btnFinalizar = document.getElementById('btn-finalizar');
+
+        const errorInicio = document.getElementById('error-inicio');
+        const errorTest = document.getElementById('error-test');
+
+        let nombre, dia, mes, anio, edad;
+        let isMuted = true; 
+
+        // --- LÓGICA DE CONTROL DE MÚSICA DE AUDIO HTML5 ---
+        
+        // 1. Al cargar, silenciamos forzosamente el audio y aplicamos el volumen deseado
+        window.addEventListener('load', () => {
+             audioPlayer.muted = true; 
+             audioPlayer.volume = VOLUMEN_DESEADO; 
+
+             audioPlayer.play().catch(e => {
+                console.log("Intento de autoplay. Requiere interacción para desmutear.");
+             });
+        });
+
+        // 2. Lógica del botón de audio: solo controla el MUTE
+        btnAudio.onclick = function() {
+            if (isMuted) {
+                // Activar (unMute)
+                audioPlayer.muted = false; 
+                audioPlayer.play().catch(e => console.error("Error al reanudar:", e));
+                
+                btnAudio.textContent = "🔇 Desactivar Música";
+                isMuted = false;
+            } else {
+                // Silenciar (mute)
+                audioPlayer.muted = true; 
+                
+                btnAudio.textContent = "🔊 Activar Música Mística";
+                isMuted = true;
+            }
+        };
+        
+        // --- LÓGICA DEL TEST ---
+
+        btnIniciar.onclick = function() {
+            const nombreInput = document.getElementById('nombre');
+            const diaInput = document.getElementById('dia');
+            const mesInput = document.getElementById('mes');
+            const anioInput = document.getElementById('anio');
+
+            nombre = nombreInput.value.trim();
+            dia = parseInt(diaInput.value);
+            mes = parseInt(mesInput.value);
+            anio = parseInt(anioInput.value);
+            
+            if (nombre === "" || nombre.length > 100) {
+                errorInicio.textContent = "❗ El Nombre es obligatorio y no debe exceder los 100 caracteres.";
+                return;
+            }
+            if (isNaN(dia) || isNaN(mes) || isNaN(anio) || diaInput.value.trim() === "" || mesInput.value.trim() === "" || anioInput.value.trim() === "") {
+                errorInicio.textContent = "❗ Por favor, completa toda tu Fecha de Nacimiento.";
+                return;
+            }
+            if (dia < 1 || dia > 31 || mes < 1 || mes > 12 || anio < 1900 || anio > ANIO_ACTUAL || !esFechaValida(dia, mes)) {
+                errorInicio.textContent = `❗ Error: La fecha no es válida. Revisa los límites (Día: 1-31, Mes: 1-12, Año: 1900-${ANIO_ACTUAL}).`;
+                return;
+            }
+            
+            edad = ANIO_ACTUAL - anio;
+            errorInicio.textContent = "";
+            inicioContainer.style.display = "none";
+            testContainer.style.display = "block";
+        };
+
+        btnFinalizar.onclick = function() {
+            let r1 = document.querySelector('input[name="p1"]:checked');
+            let r2 = document.querySelector('input[name="p2"]:checked');
+            let r3 = document.querySelector('input[name="p3"]:checked');
+            let r4 = document.querySelector('input[name="p4"]:checked');
+            let r5 = document.querySelector('input[name="p5"]:checked');
+
+            if (!r1 || !r2 || !r3 || !r4 || !r5) {
+                errorTest.textContent = "❗ Por favor, responde todas las 5 preguntas. Son obligatorias.";
+                return;
+            }
+            
+            errorTest.textContent = "";
+
+            // Lógica de puntuación y resultados (Simplificada)
+            let scoreExtroversion = 0; 
+            let scoreCreatividad = 0; 
+            let esPlanificador = false; 
+            let esLogico = false; 
+            let esLider = false; 
+            
+            if (r1.value === 'A' || r1.value === 'C' || r1.value === 'E') scoreExtroversion++;
+            if (r5.value === 'B' || r5.value === 'D' || r5.value === 'F') scoreCreatividad++;
+            if (r3.value === 'A' || r3.value === 'C' || r3.value === 'E') esPlanificador = true;
+            if (r2.value === 'A' || r2.value === 'C' || r2.value === 'E') esLogico = true;
+            if (r4.value === 'A' || r4.value === 'C' || r4.value === 'E') esLider = true;
+
+
+            let signoZodiacal = determinarSigno(dia, mes);
+            let emojiSigno = obtenerEmojiSigno(signoZodiacal);
+            let numeroSuerte = calcularNumeroSuerte(dia, mes, anio);
+            let significadoNumero = obtenerSignificadoNumero(numeroSuerte);
+
+            let tipoSocial = (scoreExtroversion >= 2) ? "Extrovertido/a" : "Introvertido/a";
+            let tipoActividad = (scoreCreatividad >= 2) ? "Creativo/a" : "Práctico/a";
+            let tipoPersonalidad = tipoSocial + " " + tipoActividad;
+
+            let tomaDecision = esLogico ? "Racional (Hechos y Lógica)" : "Emocional (Sentimientos e Instinto)";
+            let rolEquipo = esLider ? "Líder/Iniciador" : "Colaborador/Mediador";
+            let orgDesc = esPlanificador ? "planeas con antelación y organización" : "prefieres ser flexible y adaptarte al momento";
+            
+            mostrarResultados(
+                tipoPersonalidad, tipoSocial, esPlanificador, tipoActividad, 
+                numeroSuerte, significadoNumero, 
+                signoZodiacal, emojiSigno, orgDesc, tomaDecision, rolEquipo
+            );
+        };
+
+        function mostrarResultados(tipoPersonalidad, tipoSocial, esPlanificador, tipoActividad, numeroSuerte, significadoNumero, signoZodiacal, emojiSigno, orgDesc, tomaDecision, rolEquipo) {
+            
+            let consejo = obtenerConsejo(tipoPersonalidad, numeroSuerte);
+            
+            resultadoContainer.innerHTML = `
+                <h1 style='color: #FFD9A6;'>🔮 REVELACIÓN DE TU PERFIL MÍSTICO 🔮</h1>
+                <hr>
+                <p><b>👤 Nombre:</b> ${nombre}</p>
+                <p><b>⏳ Edad:</b> ${edad} años</p>
+                <br>
+                
+                <h2 style='color: #BDE0E3;'>✨ CARACTERÍSTICAS DEL TEST</h2>
+                <ul>
+                    <li><b>Rasgo Social:</b> ${tipoSocial}</li>
+                    <li><b>Rasgo de Actividad:</b> ${tipoActividad}</li>
+                    <li><b>Estilo Organizacional:</b> ${esPlanificador ? "Planificador/a" : "Flexible"}</li>
+                    <li><b>Toma de Decisión:</b> ${tomaDecision}</li>
+                    <li><b>Rol en Equipo:</b> ${rolEquipo}</li>
+                </ul>
+                
+                <h2 style='color: #BDE0E3;'>✨ NÚMERO DE LA SUERTE</h2>
+                <p><b><font size='+1'>${numeroSuerte}</font></b> - <i>${significadoNumero}</i></p>
+                <br>
+                
+                <h2 style='color: #BDE0E3;'>✨ SIGNO ZODIACAL</h2>
+                <p><b>${signoZodiacal} ${emojiSigno}</b></p>
+                <p style="font-style: italic;">${obtenerCaracteristicaSigno(signoZodiacal)}</p>
+                <br>
+                
+                <hr>
+                <h3>--- El Augurio ---</h3>
+                <p class="consejo-final"><b><i>${consejo}</i></b></p>
+                
+                <button onclick="window.location.reload()">Hacer otro test</button>
+            `;
+            
+            testContainer.style.display = "none";
+            resultadoContainer.style.display = "block";
+        }
+        
+        // Funciones auxiliares para lógica mística (Signo, Número, Consejos)
+        function esFechaValida(dia, mes) {
+            if (dia < 1 || mes < 1 || mes > 12) return false;
+            let diasPorMes = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            return dia <= diasPorMes[mes];
+        }
+        
+        function determinarSigno(dia, mes) {
+            if ((mes == 3 && dia >= 21) || (mes == 4 && dia <= 19)) return "Aries";
+            if ((mes == 4 && dia >= 20) || (mes == 5 && dia <= 20)) return "Tauro";
+            if ((mes == 5 && dia >= 21) || (mes == 6 && dia <= 20)) return "Géminis";
+            if ((mes == 6 && dia >= 21) || (mes == 7 && dia <= 22)) return "Cáncer";
+            if ((mes == 7 && dia >= 23) || (mes == 8 && dia <= 22)) return "Leo";
+            if ((mes == 8 && dia >= 23) || (mes == 9 && dia <= 22)) return "Virgo";
+            if ((mes == 9 && dia >= 23) || (mes == 10 && dia <= 22)) return "Libra";
+            if ((mes == 10 && dia >= 23) || (mes == 11 && dia <= 21)) return "Escorpio";
+            if ((mes == 11 && dia >= 22) || (mes == 12 && dia <= 21)) return "Sagitario";
+            if ((mes == 12 && dia >= 22) || (mes == 1 && dia <= 19)) return "Capricornio";
+            if ((mes == 1 && dia >= 20) || (mes == 2 && dia <= 18)) return "Acuario";
+            if ((mes == 2 && dia >= 19) || (mes == 3 && dia <= 20)) return "Piscis";
+            return "Misterio";
+        }
+
+        function obtenerEmojiSigno(signo) {
+            switch (signo) {
+                case "Aries": return "♈"; case "Tauro": return "♉"; case "Géminis": return "♊"; case "Cáncer": return "♋";
+                case "Leo": return "♌"; case "Virgo": return "♍"; case "Libra": return "♎"; case "Escorpio": return "♏";
+                case "Sagitario": return "♐"; case "Capricornio": return "♑"; case "Acuario": return "♒"; case "Piscis": return "♓";
+                default: return "✨";
+            }
+        }
+
+        function calcularNumeroSuerte(dia, mes, anio) {
+            let fechaCompleta = String(dia) + String(mes) + String(anio);
+            let suma = 0;
+            for (let i = 0; i < fechaCompleta.length; i++) {
+                suma += parseInt(fechaCompleta[i]);
+            }
+
+            while (suma > 9) {
+                let nuevaSuma = 0;
+                let s = String(suma);
+                for (let i = 0; i < s.length; i++) {
+                    nuevaSuma += parseInt(s[i]);
+                }
+                suma = nuevaSuma;
+            }
+            return suma;
+        }
+
+        function obtenerSignificadoNumero(num) {
+            switch (num) {
+                case 1: return "El Mago: Liderazgo y autoconfianza.";
+                case 2: return "La Sacerdotisa: Intuición, armonía y colaboración.";
+                case 3: return "La Emperatriz: Creatividad, expresión y crecimiento.";
+                case 4: return "El Emperador: Estabilidad, orden y trabajo disciplinado.";
+                case 5: return "El Hierofante: Cambio, libertad y una sed de aventura.";
+                case 6: return "Los Amantes: Responsabilidad, amor y búsqueda de equilibrio.";
+                case 7: return "El Carro: Análisis, sabiduría y un viaje interior constante.";
+                case 8: return "La Justicia: Poder, ambición y gran potencial infinito.";
+                case 9: return "El Ermitaño: Humanidad, compasión y culminación de ciclos.";
+                default: return "Misterio: Tu número es un enigma por descubrir.";
+            }
+        }
+        
+        function obtenerCaracteristicaSigno(signo) {
+            switch (signo) {
+                case "Aries": return "Eres una chispa de Fuego Cardinal que inicia el ciclo, dotado de autoafirmación e iniciativa. Tu espíritu indomable te impulsa a la acción, a pesar de la impaciencia que a veces te acecha.";
+                case "Tauro": return "Fijo en la Tierra, buscas la determinación inamovible y la seguridad sensorial. Eres la voz de la concreción, pero debes cuidar que tu posesividad no eclipse la belleza que deseas preservar.";
+                case "Géminis": return "La mutabilidad del Aire te convierte en un ser de comunicación y versatilidad incesante. Tu curiosidad te lleva al movimiento constante, buscando absorber la dualidad del mundo.";
+                case "Cáncer": return "Regido por el Agua Cardinal, tu alma es la de un protector emocional y receptivo. El hogar es tu santuario y tus afectos son profundos, manifestando el poder de la conexión ancestral.";
+                case "Leo": return "Un Fuego Fijo que irradia vitalidad, afecto y una noble autogeneración. Nacido para reinar, tu generosidad y carisma te hacen brillar, siendo la Orilla de tu propio destino.";
+                case "Virgo": return "La Tierra Mutable te dota de una mente analítica, de discernimiento y perfección. Te inclinas al servicio con un enfoque metódico, aunque debes evitar que la infravaloración te detenga.";
+                case "Libra": return "Aire Cardinal en busca de la Justicia y el equilibrio social. Tu diplomacia es tu espada y tu balanza, luchando por la armonía en las uniones, aunque la duda sea tu sombra.";
+                case "Escorpio": return "El Agua Fija de la transformación, la intensidad y el misterio. Tienes el don de la regeneración y la capacidad de penetrar lo oculto, llevando la pasión a cada acto que emprendes.";
+                case "Sagitario": return "Fuego Mutable que cabalga hacia la aspiración y la expansión filosófica. Tu optimismo es contagioso y tu aventura no conoce límites, siendo un eterno buscador de la verdad superior.";
+                case "Capricornio": return "Tierra Cardinal, eres el arquitecto de la responsabilidad, la disciplina y la concreción. Asciendes con paso firme, buscando la estructura y el reconocimiento a través del esfuerzo sostenido.";
+                case "Acuario": return "Aire Fijo, tu mente es el faro de la originalidad, la libertad y el altruismo. Te mueves en grupos afines, siempre mirando hacia el futuro y promoviendo la renovación radical.";
+                case "Piscis": return "Agua Mutable, receptividad, psiquismo y misticismo definen tu ser. Fluyes con la compasión, pero debes navegar con cuidado para que la confusión no te envuelva en sus velos.";
+                default: return "Misterio Cósmico. Desafías toda clasificación conocida.";
+            }
+        }
+
+        function obtenerConsejo(tipoPersonalidad, numeroSuerte) {
+            let adjetivoSocial = tipoPersonalidad.includes("Extrovertido") ? "la danza de las interacciones sociales" : "la profundidad del santuario interior";
+            let verboPrincipal = tipoPersonalidad.includes("Creativo") ? "te revela la senda de la visión" : "te afirma en el dominio de lo tangible";
+            let augurioNumero;
+
+            switch (numeroSuerte) {
+                case 1: augurioNumero = "El Mago te insta a ejercer tu voluntad, pues eres el origen de tu propia realidad."; break;
+                case 2: augurioNumero = "La Sacerdotisa susurra que la armonía se forja en la unión de los opuestos, escucha tu intuición."; break;
+                case 3: augurioNumero = "La Emperatriz te bendice con la fertilidad de las ideas, permite que tu creatividad florezca sin cadenas."; break;
+                case 4: augurioNumero = "El Emperador demanda que asientes tu reino sobre cimientos sólidos; la disciplina es tu mayor aliada."; break;
+                case 5: augurioNumero = "El Hierofante proclama que el cambio es la única constante; viaja ligero, abrazando la libertad del mañana."; break;
+                case 6: augurioNumero = "Los Amantes te exigen un compromiso con el equilibrio, pues el amor verdadero es la más alta responsabilidad."; break;
+                case 7: augurioNumero = "El Carro te transporta hacia la introspección; solo a través de la sabiduría hallarás tu verdadero rumbo."; break;
+                case 8: augurioNumero = "La Justicia te concede el Poder de manifestación; tu ambición debe ser tan vasta como tu potencial infinito."; break;
+                case 9: augurioNumero = "El Ermitaño te envuelve en la luz de la compasión, un ciclo se cierra para que la humanidad te reconozca."; break;
+                default: augurioNumero = "Un velo de misterio cubre tu futuro, solo la fe incondicional te guiará.";
+            }
+
+            let fraseFinal = `Tu alma, nacida de ${adjetivoSocial}, ${verboPrincipal}. ${augurioNumero}`;
+            
+            return fraseFinal;
+        }
+
+    </script>
+
+</body>
+</html>
